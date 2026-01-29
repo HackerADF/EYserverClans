@@ -6,123 +6,74 @@ import dev.adf.eyclans.client.data.PlayerRelation;
 import dev.adf.eyclans.client.data.RelationType;
 import dev.adf.eyclans.client.data.Team;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.state.CameraRenderState;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.entity.state.EntityRenderState;
+import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import org.joml.Matrix4f;
 
 public class ClanTagRenderer {
 
-    public static void renderClanTag(PlayerEntity player, MatrixStack matrices,
-                                     VertexConsumerProvider vertexConsumers, int light) {
-        TeamManager mgr = TeamManager.getInstance();
-        ClansConfig config = mgr.getConfig();
-
-        if (!mgr.shouldDisplayTags()) return;
+    public static void renderClanTag(EntityRenderState state, MatrixStack matrices,
+                                     OrderedRenderCommandQueue queue,
+                                     CameraRenderState cameraState) {
+        if (!(state instanceof PlayerEntityRenderState playerState)) return;
 
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null) return;
+        if (client.world == null || client.player == null) return;
 
-        // Don't render our own tag (we can't see above our own head normally)
+        // Resolve the actual player entity from the render state ID
+        Entity entity = client.world.getEntityById(playerState.id);
+        if (!(entity instanceof PlayerEntity player)) return;
         if (player == client.player) return;
+
+        TeamManager mgr = TeamManager.getInstance();
+        ClansConfig config = mgr.getConfig();
+        if (!mgr.shouldDisplayTags()) return;
 
         String targetUuid = player.getUuidAsString();
         String myUuid = client.player.getUuidAsString();
 
-        // Check for KOS / relation first
+        Team targetTeam = mgr.getTeamByMember(targetUuid);
         PlayerRelation relation = mgr.getRelationForPlayer(myUuid, targetUuid);
 
-        // Find the target player's team
-        Team targetTeam = mgr.getTeamByMember(targetUuid);
+        if (targetTeam == null && relation == null) return;
+        if (state.squaredDistanceToCamera > 4096.0) return;
 
-        boolean hasTag = targetTeam != null;
-        boolean hasRelation = relation != null;
-
-        if (!hasTag && !hasRelation) return;
-
-        EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
-        double distance = dispatcher.getSquaredDistanceToCamera(player);
-        if (distance > 4096.0) return; // 64 blocks max
-
-        TextRenderer textRenderer = client.textRenderer;
-
-        // ── Render clan tag ─────────────────────────────────────────────
-        if (hasTag && config.isShowClanTags()) {
-            String formattedTag = String.format(config.getTagFormat(), targetTeam.getTag());
+        // Render clan tag above nametag
+        if (targetTeam != null && config.isShowClanTags()) {
+            String formatted = String.format(config.getTagFormat(), targetTeam.getTag());
             int teamColor = targetTeam.parseColor();
 
-            Text tagText = Text.literal(formattedTag)
+            Text tagText = Text.literal(formatted)
                     .setStyle(Style.EMPTY.withColor(teamColor).withBold(config.isTagBold()));
 
-            float yOffset = config.getTagYOffset();
-            renderFloatingText(tagText, matrices, vertexConsumers, light, textRenderer,
-                    dispatcher, yOffset, config.getTagScale(), config.isTagShadow());
+            queue.submitLabel(matrices, state.nameLabelPos, -10, tagText,
+                    !state.sneaking, state.light, state.squaredDistanceToCamera, cameraState);
         }
 
-        // ── Render relation indicator ───────────────────────────────────
-        if (hasRelation) {
-            if (relation.getType() == RelationType.KOS && config.isShowKosIndicator()) {
-                // Big red K.O.S.
-                Text kosText = Text.literal("K.O.S.")
-                        .setStyle(Style.EMPTY.withColor(Formatting.DARK_RED).withBold(true));
+        // Render KOS / relation indicator
+        if (relation != null) {
+            int yOffset = targetTeam != null ? -20 : -10;
 
-                float kosOffset = hasTag ? config.getTagYOffset() + 0.35f : 0.35f;
-                renderFloatingText(kosText, matrices, vertexConsumers, light, textRenderer,
-                        dispatcher, kosOffset, 1.0f, true);
+            if (relation.getType() == RelationType.KOS && config.isShowKosIndicator()) {
+                Text kosText = Text.literal("K.O.S.")
+                        .formatted(Formatting.DARK_RED, Formatting.BOLD);
+                queue.submitLabel(matrices, state.nameLabelPos, yOffset, kosText,
+                        !state.sneaking, state.light, state.squaredDistanceToCamera, cameraState);
 
             } else if (config.isShowRelationIndicator()) {
                 Formatting color = relation.getType() == RelationType.ALLY
                         ? Formatting.GREEN : Formatting.RED;
-                Text relText = Text.literal(relation.getType().getDisplayName())
-                        .formatted(color);
-
-                float relOffset = hasTag ? config.getTagYOffset() + 0.3f : 0.3f;
-                renderFloatingText(relText, matrices, vertexConsumers, light, textRenderer,
-                        dispatcher, relOffset, 0.65f, true);
+                Text relText = Text.literal(relation.getType().getDisplayName()).formatted(color);
+                queue.submitLabel(matrices, state.nameLabelPos, yOffset, relText,
+                        !state.sneaking, state.light, state.squaredDistanceToCamera, cameraState);
             }
         }
-    }
-
-    private static void renderFloatingText(Text text, MatrixStack matrices,
-                                           VertexConsumerProvider vertexConsumers, int light,
-                                           TextRenderer textRenderer,
-                                           EntityRenderDispatcher dispatcher,
-                                           float yOffset, float scale, boolean shadow) {
-        matrices.push();
-
-        // Position above the player's nametag
-        float baseHeight = 2.3f + yOffset;
-        matrices.translate(0.0, baseHeight, 0.0);
-
-        // Face the camera
-        matrices.multiply(dispatcher.getRotation());
-
-        // Scale
-        float finalScale = -0.025f * scale;
-        matrices.scale(finalScale, finalScale, finalScale);
-
-        Matrix4f matrix = matrices.peek().getPositionMatrix();
-        float textWidth = textRenderer.getWidth(text);
-        float x = -textWidth / 2.0f;
-
-        // Background
-        int bgColor = (int) (MinecraftClient.getInstance().options.getTextBackgroundOpacity(0.25f) * 255.0f) << 24;
-
-        // Render text
-        if (shadow) {
-            textRenderer.draw(text, x, 0, 0xFFFFFFFF, true, matrix, vertexConsumers,
-                    TextRenderer.TextLayerType.NORMAL, bgColor, light);
-        } else {
-            textRenderer.draw(text, x, 0, 0xFFFFFFFF, false, matrix, vertexConsumers,
-                    TextRenderer.TextLayerType.NORMAL, bgColor, light);
-        }
-
-        matrices.pop();
     }
 }
