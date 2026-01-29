@@ -156,10 +156,10 @@ public class ClanCommand {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.getNetworkHandler() != null) {
             var entry = client.getNetworkHandler().getPlayerList().stream()
-                    .filter(p -> p.getProfile().getName().equalsIgnoreCase(name))
+                    .filter(p -> p.getProfile().name().equalsIgnoreCase(name))
                     .findFirst().orElse(null);
             if (entry != null) {
-                return entry.getProfile().getId().toString();
+                return entry.getProfile().id().toString();
             }
         }
         // Fallback: use name as identifier (not ideal but functional)
@@ -473,10 +473,8 @@ public class ClanCommand {
                     .append(Text.literal(" (" + (team.getMembers().size() + 1) + " members)")
                             .formatted(Formatting.GRAY));
             line.styled(style -> style
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,
-                            "/clan info " + team.getName()))
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                            Text.literal("Click for info"))));
+                    .withClickEvent(new ClickEvent.RunCommand("/clan info " + team.getName()))
+                    .withHoverEvent(new HoverEvent.ShowText(Text.literal("Click for info"))));
             msg(ctx, line);
         }
         return 1;
