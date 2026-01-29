@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "eyclans",
+  "version": "${version}",
+  "name": "EYserver Clans",
+  "description": "Clan tagger mod for EYserver. Create teams, manage members with custom ranks, display clan tags above players, and mark allies/enemies/KOS targets.",
+  "authors": [
+    "ADF"
+  ],
+  "contact": {
+    "homepage": "https://github.com/HackerADF/EYserverClans",
+    "sources": "https://github.com/HackerADF/EYserverClans",
+    "issues": "https://github.com/HackerADF/EYserverClans/issues"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/eyclans/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-datagen": [
+      "dev.adf.eyclans.client.EyclansDataGenerator"
+    ],
+    "client": [
+      "dev.adf.eyclans.client.EyclansClient"
+    ],
+    "main": [
+      "dev.adf.eyclans.Eyclans"
+    ]
+  },
+  "mixins": [
+    "eyclans.mixins.json",
+    {
+      "config": "eyclans.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}
