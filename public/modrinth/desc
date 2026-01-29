@@ -1,0 +1,108 @@
+[center][size=6][b]EYserver Clans[/b][/size]
+[i]Client-side clan tagger mod for Minecraft 1.21.11[/i][/center]
+
+[hr]
+
+[size=5][b]Overview[/b][/size]
+
+EYserver Clans is a Fabric client-side mod that lets players create and manage clans. Your clan tag renders above your nametag for anyone else running the mod. Mark players as allies, enemies, or kill-on-sight targets with visible indicators.
+
+Built for [b]play.eyserver.com[/b], but fully configurable for any server.
+
+[hr]
+
+[size=5][b]Features[/b][/size]
+
+[size=4][b]Clan System[/b][/size]
+[list]
+[*]Create clans with a custom name, short tag, and color
+[*]One clan per owner. Members belong to one clan at a time.
+[*]Full member management: invite, kick, promote, demote
+[/list]
+
+[size=4][b]Rank Hierarchy[/b][/size]
+[list]
+[*]Four default ranks: Leader, Officer, Member, Recruit
+[*]Create custom ranks with configurable levels
+[*]Granular permissions: invite, kick, promote, demote, modify team, set relations, manage ranks, disband
+[*]Rank-based restrictions: promote only below your level, demote only those below you
+[/list]
+
+[size=4][b]Player Relations[/b][/size]
+[list]
+[*][color=green][b]Ally[/b][/color] - Green indicator above the player
+[*][color=red][b]Enemy[/b][/color] - Red indicator above the player
+[*][color=darkred][b]K.O.S.[/b][/color] - Large red Kill on Sight label
+[/list]
+
+[size=4][b]Tag Rendering[/b][/size]
+[list]
+[*]Clan tags render above player nametags in real time
+[*]Relation indicators stack above the clan tag
+[*]Configurable format, color, bold style, and visibility
+[*]64-block render distance
+[/list]
+
+[size=4][b]Display Scope[/b][/size]
+[list]
+[*][b]Main Server[/b] - Only on play.eyserver.com
+[*][b]Global[/b] - All servers
+[*][b]Specific Servers[/b] - Custom server list
+[/list]
+
+[size=4][b]GUI and Commands[/b][/size]
+[list]
+[*]In-game menu (default keybind: [b]K[/b])
+[*]Clan creation screen with color picker and live preview
+[*]Management screen with tabs for members, relations, and ranks
+[*]Settings screen for all display options
+[*]Admin panel for full oversight (single admin UUID)
+[*]18 client-side commands under [b]/clan[/b] (alias: [b]/team[/b])
+[/list]
+
+[hr]
+
+[size=5][b]Installation[/b][/size]
+
+[list=1]
+[*]Install [url=https://fabricmc.net/]Fabric Loader[/url] 0.18.4+ for Minecraft 1.21.11
+[*]Install [url=https://modrinth.com/mod/fabric-api]Fabric API[/url] 0.141.1+
+[*]Drop the mod JAR into your [b].minecraft/mods/[/b] folder
+[*]Launch the game
+[/list]
+
+[hr]
+
+[size=5][b]Commands[/b][/size]
+
+[code]
+/clan create <name> <tag> [color]   Create a new clan
+/clan disband                       Disband your clan
+/clan invite <player>               Add a player
+/clan kick <player>                 Remove a member
+/clan leave                         Leave your clan
+/clan promote <player>              Promote a member
+/clan demote <player>               Demote a member
+/clan kos <player>                  Mark as Kill on Sight
+/clan ally <player>                 Mark as ally
+/clan enemy <player>                Mark as enemy
+/clan unmark <player>               Remove relation
+/clan info [team]                   View clan info
+/clan list                          List all clans
+/clan rank create <id> <name> <lvl> Create a rank
+/clan rank delete <id>              Delete a rank
+/clan gui                           Open clan menu
+/clan config                        Open settings
+/clan admin                         Admin panel
+/clan reload                        Reload data
+[/code]
+
+[hr]
+
+[size=5][b]Configuration[/b][/size]
+
+Settings are stored in [b].minecraft/config/eyclans/config.json[/b] and can be edited in-game via [b]/clan config[/b]. Clan data is stored in [b]teams.json[/b] in the same directory.
+
+[hr]
+
+[center][size=3]Copyright (c) 2026 ADF. All rights reserved.[/size][/center]
